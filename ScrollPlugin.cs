@@ -6,7 +6,7 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Mouse wheel and scroll bar for the game's lists, which otherwise only move by dragging.</summary>
-[BepInPlugin("de.mrkoby07.bhl.scrolling", "BHL Scrolling", "0.1.1")]
+[BepInPlugin("de.mrkoby07.bhl.scrolling", "BHL Scrolling", "1.0.0")]
 public class ScrollPlugin : BaseUnityPlugin
 {
     private static ConfigEntry<bool> bars;
