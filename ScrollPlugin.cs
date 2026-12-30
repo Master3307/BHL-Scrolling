@@ -6,7 +6,7 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Mouse wheel and scroll bar for the game's lists, which otherwise only move by dragging.</summary>
-[BepInPlugin("de.mrkoby07.bhl.scrolling", "BHL Scrolling", "0.1.0")]
+[BepInPlugin("de.mrkoby07.bhl.scrolling", "BHL Scrolling", "0.1.1")]
 public class ScrollPlugin : BaseUnityPlugin
 {
     private static ConfigEntry<bool> bars;
@@ -151,13 +151,17 @@ public class ScrollPlugin : BaseUnityPlugin
         }
         if (!paper) paper = (Texture2D)Resources.Load("DynamicTextures/menu_parchment_2x");
         var mouse = Event.current.mousePosition;
+        // The game fades with a black picture in front of everything of its own. The bars are in front of that, so they get darker themselves.
+        var fader = Traverse.Create(menu).Field("fader").GetValue<Renderer>();
+        var light = fader && fader.enabled ? 1 - Mathf.Clamp01(fader.material.color.a) : 1;
         foreach (var list in menu.GetType().Name == "MotherBrain_Map" ? Inventory(menu) : Saves(menu))
         {
             if (!list.Target || list.Length < .01f) continue;
             GUI.color = new Color(0, 0, 0, .6f);
             GUI.DrawTexture(list.Track, Texture2D.whiteTexture);
             var lit = held == list.Target || !held && Wide(list.Track).Contains(mouse);
-            GUI.color = lit ? Color.white : new Color(.8f, .8f, .8f);
+            var bright = light * (lit ? 1 : .8f);
+            GUI.color = new Color(bright, bright, bright);
             // Parchment, because wood would be lost on the wooden post beside the inventory. Cut to length instead of stretched.
             var cut = Mathf.Min(900, 60 * list.Handle.height / list.Handle.width);
             GUI.DrawTextureWithTexCoords(list.Handle, paper, new Rect(880 / 1024f, 1 - (60 + cut) / 1024f, 60 / 1024f, cut / 1024f));
