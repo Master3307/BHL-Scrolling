@@ -6,7 +6,7 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Mouse wheel and scroll bar for the game's lists, which otherwise only move by dragging.</summary>
-[BepInPlugin("de.mrkoby07.bhl.scrolling", "BHL Scrolling", "1.0.0")]
+[BepInPlugin("de.mrkoby07.bhl.scrolling", "BHL Scrolling", "1.0.1")]
 public class ScrollPlugin : BaseUnityPlugin
 {
     private static ConfigEntry<bool> bars;
@@ -109,7 +109,8 @@ public class ScrollPlugin : BaseUnityPlugin
     {
         var brain = Traverse.Create(files);
         var slots = brain.Field("totalSaveSlots").GetValue<int>();
-        if (slots < 4 || !brain.Field("scrollingAllowed").GetValue<bool>()) return new List[0];
+        // Page 0 is the list. The others, such as the one for a new character, have nothing to scroll.
+        if (slots < 4 || brain.Field("currentPage").GetValue<int>() != 0 || !brain.Field("scrollingAllowed").GetValue<bool>()) return new List[0];
 
         var list = new List { Target = brain.Field("scrollingTarget").GetValue<Transform>(), Start = 1.563375f, Area = new Rect(0, 0, Screen.width, Screen.height) };
         list.Length = slots * 1.226f - 2.1f - list.Start;
